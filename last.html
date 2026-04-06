@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Furnio - Cart</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet"/>
+
+    <style>
+        body { background: #f4f5f7; }
+
+        
+        .cart-item {
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+        }
+
+        .cart-img {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .qty i {
+            font-size: 11px;
+            cursor: pointer;
+            display: block;
+            color: #888;
+        }
+
+        .qty div {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .fa-trash { cursor: pointer; color: #e97171; }
+
+        .empty-msg {
+            text-align: center;
+            padding: 60px 0;
+            color: #898989;
+        }
+
+        .empty-msg i {
+            font-size: 48px;
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .summary-box {
+            background: #fff;
+            border-radius: 14px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+        }
+
+      
+        .payment-panel {
+            background: #4b50b8;
+            border-radius: 20px;
+            padding: 28px 24px 0;
+            color: #fff;
+            position: sticky;
+            top: 90px;
+            display: none;
+        }
+
+        .payment-panel h5 {
+            font-weight: 700;
+            font-size: 20px;
+            margin-bottom: 20px;
+        }
+
+        .payment-panel label {
+            font-size: 13px;
+            color: rgba(255,255,255,0.75);
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .payment-panel input {
+            width: 100%;
+            background: rgba(255,255,255,0.15);
+            border: 1.5px solid transparent;
+            border-radius: 10px;
+            padding: 11px 14px;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+            margin-bottom: 4px;
+            transition: border 0.2s;
+        }
+
+        .payment-panel input::placeholder { color: rgba(255,255,255,0.45); }
+        .payment-panel input:focus { border-color: rgba(255,255,255,0.5); }
+        .payment-panel input.is-invalid-field { border-color: #ff6b6b; }
+
+        .field-error {
+            font-size: 11px;
+            color: #ff9999;
+            margin-bottom: 10px;
+            min-height: 16px;
+            display: block;
+        }
+
+        
+        .card-types {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .card-type-btn {
+            background: rgba(255,255,255,0.15);
+            border: 2px solid transparent;
+            border-radius: 10px;
+            padding: 6px 10px;
+            cursor: pointer;
+            transition: border 0.2s, background 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 58px;
+            height: 38px;
+        }
+
+        .card-type-btn.active {
+            border-color: #2ec1ac;
+            background: rgba(255,255,255,0.25);
+        }
+
+        .card-type-btn span { color: #fff; }
+
+        .mc-icon { display: flex; align-items: center; }
+        .mc-icon .c1 { width: 18px; height: 18px; border-radius: 50%; background: #eb001b; margin-right: -8px; opacity: 0.9; }
+        .mc-icon .c2 { width: 18px; height: 18px; border-radius: 50%; background: #f79e1b; opacity: 0.9; }
+
+        .visa-text { font-style: italic; font-weight: 900; font-size: 15px; color: #fff; letter-spacing: -0.5px; }
+        .rupay-text { font-weight: 800; font-size: 12px; color: #fff; }
+
+        .two-col { display: flex; gap: 12px; }
+        .two-col > div { flex: 1; }
+
+      
+        .pay-summary {
+            border-top: 1px solid rgba(255,255,255,0.2);
+            margin: 18px -24px 0;
+            padding: 16px 24px;
+        }
+
+        .pay-summary .row-line {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            margin-bottom: 6px;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .pay-summary .row-line.total {
+            font-weight: 700;
+            font-size: 14px;
+            color: #fff;
+            margin-top: 8px;
+        }
+
+        
+        .checkout-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #2ec1ac;
+            border-radius: 0 0 20px 20px;
+            margin: 0 -24px;
+            padding: 16px 24px;
+            cursor: pointer;
+            border: none;
+            width: calc(100% + 48px);
+            transition: background 0.2s;
+        }
+
+        .checkout-bar:hover { background: #25a898; }
+        .checkout-bar .amount { font-size: 18px; font-weight: 700; color: #fff; }
+        .checkout-bar .label { font-size: 15px; font-weight: 600; color: #fff; display: flex; align-items: center; gap: 8px; }
+
+        
+        .success-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .success-overlay.show { display: flex; }
+
+        .success-box {
+            background: #fff;
+            border-radius: 20px;
+            padding: 40px 36px;
+            text-align: center;
+            max-width: 320px;
+            width: 90%;
+        }
+
+        .check-icon {
+            width: 64px;
+            height: 64px;
+            background: #2ec1ac;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            font-size: 28px;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+
+
+
+<nav class="navbar navbar-expand-lg navbar-light bg-light">
+  <div class="container-fluid">
+    <a class="navbar-brand fw-bold" href="#"><img src="./assets/icon.png" alt="logo" width="45" height="40"> Furnio</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav mx-auto gap-4">
+        <li class="nav-item"><a class="nav-link active" href="2nd.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link active" href="3rd.html">Shop</a></li>
+        <li class="nav-item"><a class="nav-link active" href="2nd.html#about">About us</a></li>
+        <li class="nav-item"><a class="nav-link active" href="2nd.html#about">Contact</a></li>
+      </ul>
+      <div class="d-flex align-items-center gap-4 mx-3">
+        <i class="fa-solid fa-circle-user"></i>
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <a href="4th.html" class="text-dark"><i class="fa-regular fa-heart"></i></a>
+        <a href="last.html" class="text-dark"><i class="fa-solid fa-cart-arrow-down"></i></a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+
+<div class="container py-4">
+  <div class="row g-4 align-items-start">
+
+    
+    <div class="col-lg-7">
+      <div class="mb-4">
+        <h5 class="fw-bold mb-1">Shopping Cart</h5>
+        <small class="text-muted" id="cart-count">Loading...</small>
+      </div>
+
+      <div id="cart-container"></div>
+
+      <div id="summary-box" class="summary-box mt-4" style="display:none;">
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted">Total items</span>
+          <span class="fw-bold" id="total-items">0</span>
+        </div>
+        <div class="d-flex justify-content-between mb-2">
+          <span class="text-muted">Subtotal</span>
+          <span class="fw-bold" id="subtotal-display">—</span>
+        </div>
+        <div class="d-flex justify-content-between mb-3">
+          <span class="text-muted">Shipping</span>
+          <span class="fw-bold">$4</span>
+        </div>
+        <hr>
+        <div class="d-flex justify-content-between mb-3">
+          <span class="fw-bold">Total (Tax incl.)</span>
+          <span class="fw-bold" id="total-display">—</span>
+        </div>
+        <div class="d-grid gap-2">
+          <button class="btn btn-warning fw-bold" onclick="openPayment()">Proceed to Checkout</button>
+          <button class="btn btn-outline-secondary fw-bold" onclick="clearCart()">Clear Cart</button>
+        </div>
+      </div>
+    </div>
+
+    
+
+
+
+
+
+    <div class="col-lg-5">
+      <div class="payment-panel" id="payment-panel">
+        <h5>Card Details</h5>
+
+        
+
+
+
+
+
+        <label>Card type</label>
+        <div class="card-types">
+          <button class="card-type-btn active" onclick="selectCard(this)">
+            <div class="mc-icon"><div class="c1"></div><div class="c2"></div></div>
+          </button>
+          <button class="card-type-btn" onclick="selectCard(this)">
+            <span class="visa-text">VISA</span>
+          </button>
+          <button class="card-type-btn" onclick="selectCard(this)">
+            <span class="rupay-text">RuPay<span style="color:#2ec1ac;">›</span></span>
+          </button>
+          <button class="card-type-btn" onclick="selectCard(this)">
+            <span style="font-size:12px;">See all</span>
+          </button>
+        </div>
+
+        
+
+        <label>Name on card</label>
+        <input type="text" id="card-name" placeholder="Name">
+        <span class="field-error" id="err-name"></span>
+
+        
+        <label>Card Number</label>
+        <input type="text" id="card-number" placeholder="1111 2222 3333 4444" maxlength="19" oninput="formatCardNumber(this)">
+        <span class="field-error" id="err-number"></span>
+
+        
+        <div class="two-col">
+          <div>
+            <label>Expiration date</label>
+            <input type="text" id="card-expiry" placeholder="mm/yy" maxlength="5" oninput="formatExpiry(this)">
+            <span class="field-error" id="err-expiry"></span>
+          </div>
+          <div>
+            <label>CVV</label>
+            <input type="text" id="card-cvv" placeholder="123" maxlength="3" oninput="this.value=this.value.replace(/\D/g,'')">
+            <span class="field-error" id="err-cvv"></span>
+          </div>
+        </div>
+
+        
+        <div class="pay-summary">
+          <div class="row-line"><span>Subtotal</span><span id="pay-subtotal">—</span></div>
+          <div class="row-line"><span>Shipping</span><span>$4</span></div>
+          <div class="row-line total"><span>Total (Tax incl.)</span><span id="pay-total">—</span></div>
+        </div>
+
+      
+
+        <button class="checkout-bar" onclick="submitPayment()">
+          <span class="amount" id="pay-btn-amount">$0</span>
+          <span class="label">Checkout <i class="fa-solid fa-arrow-right"></i></span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<div class="success-overlay" id="success-overlay">
+  <div class="success-box">
+    <div class="check-icon"><i class="fa-solid fa-check"></i></div>
+    <h5 class="fw-bold mb-2">Payment Successful!</h5>
+    <p class="text-muted mb-4">Thank you for your order. Your items will be delivered soon.</p>
+    <a href="3rd.html" class="btn btn-warning fw-bold px-4">Continue Shopping</a>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
+
+<script>
+  function renderCart() {
+    const cart          = JSON.parse(localStorage.getItem('cart')) || [];
+    const container     = document.getElementById('cart-container');
+    const countEl       = document.getElementById('cart-count');
+    const summaryBox    = document.getElementById('summary-box');
+    const totalEl       = document.getElementById('total-items');
+    const subtotalDisp  = document.getElementById('subtotal-display');
+    const totalDisp     = document.getElementById('total-display');
+
+    if (cart.length === 0) {
+      container.innerHTML = `
+        <div class="empty-msg">
+          <i class="fa-solid fa-cart-shopping"></i>
+          <p class="fw-bold">Your cart is empty</p>
+          <a href="3rd.html" class="btn btn-warning fw-bold px-4">Go Shopping</a>
+        </div>`;
+      countEl.textContent = 'No items in your cart';
+      summaryBox.style.display = 'none';
+      document.getElementById('payment-panel').style.display = 'none';
+      return;
+    }
+
+    let totalQty = 0;
+    let totalAmt = 0;
+    container.innerHTML = '';
+
+    cart.forEach((item, index) => {
+      totalQty += item.qty;
+      const numericPrice = parseFloat(item.price.replace(/[^0-9.]/g, '')) || 0;
+      totalAmt += numericPrice * item.qty;
+
+      container.innerHTML += `
+        <div class="cart-item d-flex align-items-center mb-3 p-3">
+          <img src="${item.img}" class="cart-img me-3" alt="${item.name}">
+          <div class="flex-grow-1">
+            <p class="fw-semibold mb-0">${item.name}</p>
+            <small class="text-muted">${item.price}</small>
+          </div>
+          <div class="qty text-center mx-3">
+            <i class="fa-solid fa-chevron-up" onclick="changeQty(${index}, 1)"></i>
+            <div class="my-1">${item.qty}</div>
+            <i class="fa-solid fa-chevron-down" onclick="changeQty(${index}, -1)"></i>
+          </div>
+          <div class="text-end">
+            <i class="fa-solid fa-trash" onclick="removeItem(${index})"></i>
+          </div>
+        </div>`;
+    });
+
+    const shipping = 4;
+    const total = totalAmt + shipping;
+
+    countEl.textContent         = `You have ${totalQty} item${totalQty > 1 ? 's' : ''} in your cart`;
+    totalEl.textContent         = totalQty;
+    subtotalDisp.textContent    = '$' + totalAmt.toLocaleString();
+    totalDisp.textContent       = '$' + total.toLocaleString();
+    document.getElementById('pay-subtotal').textContent    = '$' + totalAmt.toLocaleString();
+    document.getElementById('pay-total').textContent       = '$' + total.toLocaleString();
+    document.getElementById('pay-btn-amount').textContent  = '$' + total.toLocaleString();
+
+    summaryBox.style.display = 'block';
+  }
+
+  function changeQty(index, change) {
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+    cart[index].qty += change;
+    if (cart[index].qty <= 0) cart.splice(index, 1);
+    localStorage.setItem('cart', JSON.stringify(cart));
+    renderCart();
+  }
+
+  function removeItem(index) {
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+    cart.splice(index, 1);
+    localStorage.setItem('cart', JSON.stringify(cart));
+    renderCart();
+  }
+
+  function clearCart() {
+    localStorage.removeItem('cart');
+    document.getElementById('payment-panel').style.display = 'none';
+    renderCart();
+  }
+
+  function openPayment() {
+    const panel = document.getElementById('payment-panel');
+    panel.style.display = 'block';
+    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function selectCard(btn) {
+    document.querySelectorAll('.card-type-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function formatCardNumber(input) {
+    let v = input.value.replace(/\D/g, '').substring(0, 16);
+    input.value = v.replace(/(.{4})/g, '$1 ').trim();
+  }
+
+  function formatExpiry(input) {
+    let v = input.value.replace(/\D/g, '').substring(0, 4);
+    if (v.length >= 3) v = v.substring(0, 2) + '/' + v.substring(2);
+    input.value = v;
+  }
+
+  function clearErrors() {
+    ['err-name', 'err-number', 'err-expiry', 'err-cvv'].forEach(id => {
+      document.getElementById(id).textContent = '';
+    });
+    ['card-name', 'card-number', 'card-expiry', 'card-cvv'].forEach(id => {
+      document.getElementById(id).classList.remove('is-invalid-field');
+    });
+  }
+
+  function setError(inputId, errId, msg) {
+    document.getElementById(inputId).classList.add('is-invalid-field');
+    document.getElementById(errId).textContent = msg;
+  }
+
+  function submitPayment() {
+    clearErrors();
+
+    const name   = document.getElementById('card-name').value.trim();
+    const number = document.getElementById('card-number').value.replace(/\s/g, '');
+    const expiry = document.getElementById('card-expiry').value.trim();
+    const cvv    = document.getElementById('card-cvv').value.trim();
+
+    let valid = true;
+
+    if (!name || name.length < 2) {
+      setError('card-name', 'err-name', 'Please enter the name on your card.');
+      valid = false;
+    }
+
+    if (number.length !== 16 || !/^\d+$/.test(number)) {
+      setError('card-number', 'err-number', 'Enter a valid 16-digit card number.');
+      valid = false;
+    }
+
+    if (!/^\d{2}\/\d{2}$/.test(expiry)) {
+      setError('card-expiry', 'err-expiry', 'Enter expiry as mm/yy.');
+      valid = false;
+    } else {
+      const [mm, yy] = expiry.split('/').map(Number);
+      const expDate  = new Date(2000 + yy, mm - 1);
+      if (mm < 1 || mm > 12 || expDate < new Date()) {
+        setError('card-expiry', 'err-expiry', 'Card is expired or invalid month.');
+        valid = false;
+      }
+    }
+
+    if (cvv.length !== 3 || !/^\d+$/.test(cvv)) {
+      setError('card-cvv', 'err-cvv', 'Enter a valid 3-digit CVV.');
+      valid = false;
+    }
+
+    if (!valid) return;
+
+    localStorage.removeItem('cart');
+    document.getElementById('success-overlay').classList.add('show');
+  }
+
+  renderCart();
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Furnio - Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous"/>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; }
+        body { background: #fff; }
+
+        .home-banner02 {
+            width: 100%;
+            height: 316px;
+            overflow: hidden;
+        }
+
+        .home-banner02 img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.5;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            max-width: 1200px;
+            margin: 0 auto 32px;
+            padding: 0 24px;
+        }
+
+        .product-card {
+            background: #f4f5f7;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .product-card .img-wrap {
+            position: relative;
+            width: 100%;
+            height: 220px;
+            overflow: hidden;
+        }
+
+        .product-card .img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .badge-tag {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+            color: #fff;
+            z-index: 3;
+            text-align: center;
+            line-height: 1.2;
+        }
+
+        .badge-discount { background: #e97171; }
+        .badge-new      { background: #2ec1ac; }
+
+        .product-card .overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(58, 52, 42, 0.73);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            opacity: 0;
+            transition: opacity 0.28s ease;
+            z-index: 2;
+        }
+
+        .product-card:hover .overlay { opacity: 1; }
+
+        .btn-cart {
+            background: #fff;
+            color: #b88e2f;
+            border: none;
+            font-weight: 700;
+            font-size: 14px;
+            padding: 12px 40px;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .btn-cart:hover { background: #b88e2f; color: #fff; }
+
+        .overlay-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .overlay-actions a {
+            color: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: color 0.2s;
+        }
+
+        .overlay-actions a:hover { color: #b88e2f; }
+
+        .card-info {
+            background: #f4f5f7;
+            padding: 14px 16px 18px;
+        }
+
+        .card-info h5 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #3a3a3a;
+            margin: 0 0 3px;
+        }
+
+        .card-info .sub {
+            font-size: 13px;
+            color: #898989;
+            margin: 0 0 8px;
+        }
+
+        .prices {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .price-now {
+            font-size: 17px;
+            font-weight: 700;
+            color: #3a3a3a;
+        }
+
+        .price-old {
+            font-size: 13px;
+            color: #b0b0b0;
+            text-decoration: line-through;
+        }
+
+        .features-section { background: #f9f1e7; }
+
+        @media (max-width: 900px) {
+            .products-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 500px) {
+            .products-grid { grid-template-columns: 1fr; }
+        }
+
+        /* toast */
+        .toast-msg {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #b88e2f;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 14px;
+            z-index: 9999;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .toast-msg.show { opacity: 1; }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-light bg-light">
+  <div class="container-fluid">
+    <a class="navbar-brand fw-bold" href="#"><img src="./assets/icon.png" alt="logo" width="45" height="40"> Furnio</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav mx-auto gap-4">
+        <li class="nav-item"><a class="nav-link active" href="2nd.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link active" href="3rd.html">Shop</a></li>
+        <li class="nav-item"><a class="nav-link active" href="2nd.html#about">About us</a></li>
+        <li class="nav-item"><a class="nav-link active" href="2nd.html#about">Contact</a></li>
+      </ul>
+      <div class="d-flex align-items-center gap-4 mx-3">
+        <i class="fa-solid fa-circle-user"></i>
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <a href="4th.html" class="text-dark"><i class="fa-regular fa-heart"></i></a>
+        <a href="last.html" class="text-dark"><i class="fa-solid fa-cart-arrow-down"></i></a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div class="home-banner02 m-3">
+  <img src="./assets/p2-background.jpg" alt="">
+</div>
+
+<div class="text-center mt-5 mb-4">
+  <h2 class="fw-bold">Our Products</h2>
+  <p class="text-muted">Buy our excellent products in our company</p>
+</div>
+
+
+
+
+<div class="products-grid">
+
+  <div class="product-card">
+    <div class="img-wrap">
+      <span class="badge-tag badge-discount">-30%</span>
+      <img src="./assets/our-product-4.jpg" alt="Syltherine">
+      <div class="overlay">
+        <button class="btn-cart" data-name="Syltherine" data-price="Rp 2.500.000" data-img="./assets/our-product-4.jpg" onclick="addToCart(this)">Add to cart</button>
+        <div class="overlay-actions">
+          <a href="#"><i class="fa-solid fa-share-nodes"></i> Share</a>
+          <a href="#"><i class="fa-solid fa-right-left"></i> Compare</a>
+          <a href="#"><i class="fa-regular fa-heart"></i> Like</a>
+        </div>
+      </div>
+    </div>
+    <div class="card-info">
+      <h5>Syltherine</h5>
+      <p class="sub">Stylish cafe chair</p>
+      <div class="prices">
+        <span class="price-now">Rp 2.500.000</span>
+        <span class="price-old">Rp 3.500.000</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="product-card">
+    <div class="img-wrap">
+      <img src="./assets/our-product-3.jpg" alt="Leviosa">
+      <div class="overlay">
+        <button class="btn-cart" data-name="Leviosa" data-price="Rp 2.500.000" data-img="./assets/our-product-3.jpg" onclick="addToCart(this)">Add to cart</button>
+        <div class="overlay-actions">
+          <a href="#"><i class="fa-solid fa-share-nodes"></i> Share</a>
+          <a href="#"><i class="fa-solid fa-right-left"></i> Compare</a>
+          <a href="#"><i class="fa-regular fa-heart"></i> Like</a>
+        </div>
+      </div>
+    </div>
+    <div class="card-info">
+      <h5>Leviosa</h5>
+      <p class="sub">Stylish cafe chair</p>
+      <div class="prices">
+        <span class="price-now">Rp 2.500.000</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="product-card">
+    <div class="img-wrap">
+      <span class="badge-tag badge-discount">-50%</span>
+      <img src="./assets/our-product-2.png" alt="Lolito">
+      <div class="overlay">
+        <button class="btn-cart" data-name="Lolito" data-price="Rp 7.000.000" data-img="./assets/our-product-2.png" onclick="addToCart(this)">Add to cart</button>
+        <div class="overlay-actions">
+          <a href="#"><i class="fa-solid fa-share-nodes"></i> Share</a>
+          <a href="#"><i class="fa-solid fa-right-left"></i> Compare</a>
+          <a href="#"><i class="fa-regular fa-heart"></i> Like</a>
+        </div>
+      </div>
+    </div>
+    <div class="card-info">
+      <h5>Lolito</h5>
+      <p class="sub">Luxury big sofa</p>
+      <div class="prices">
+        <span class="price-now">Rp 7.000.000</span>
+        <span class="price-old">Rp 14.000.000</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="product-card">
+    <div class="img-wrap">
+      <span class="badge-tag badge-new">New</span>
+      <img src="./assets/our-product-1.png" alt="Respira">
+      <div class="overlay">
+        <button class="btn-cart" data-name="Respira" data-price="Rp 500.000" data-img="./assets/our-product-1.png" onclick="addToCart(this)">Add to cart</button>
+        <div class="overlay-actions">
+          <a href="#"><i class="fa-solid fa-share-nodes"></i> Share</a>
+          <a href="#"><i class="fa-solid fa-right-left"></i> Compare</a>
+          <a href="#"><i class="fa-regular fa-heart"></i> Like</a>
+        </div>
+      </div>
+    </div>
+    <div class="card-info">
+      <h5>Respira</h5>
+      <p class="sub">Outdoor bar table and stool</p>
+      <div class="prices">
+        <span class="price-now">Rp 500.000</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+
+
+
+<div class="products-grid">
+
+  <div class="product-card">
+    <div class="img-wrap">
+      <span class="badge-tag badge-discount">-30%</span>
+      <img src="./assets/our-product-4.jpg" alt="Syltherine">
+      <div class="overlay">
+        <button class="btn-cart" data-name="Syltherine" data-price="Rp 2.500.000" data-img="./assets/our-product-4.jpg" onclick="addToCart(this)">Add to cart</button>
+        <div class="overlay-actions">
+          <a href="#"><i class="fa-solid fa-share-nodes"></i> Share</a>
+          <a href="#"><i class="fa-solid fa-right-left"></i> Compare</a>
+          <a href="#"><i class="fa-regular fa-heart"></i> Like</a>
+        </div>
+      </div>
+    </div>
+    <div class="card-info">
+      <h5>Syltherine</h5>
+      <p class="sub">Stylish cafe chair</p>
+      <div class="prices">
+        <span class="price-now">Rp 2.500.000</span>
+        <span class="price-old">Rp 3.500.000</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="product-card">
+    <div class="img-wrap">
+      <img src="./assets/our-product-3.jpg" alt="Leviosa">
+      <div class="overlay">
+        <button class="btn-cart" data-name="Leviosa" data-price="Rp 2.500.000" data-img="./assets/our-product-3.jpg" onclick="addToCart(this)">Add to cart</button>
+        <div class="overlay-actions">
+          <a href="#"><i class="fa-solid fa-share-nodes"></i> Share</a>
+          <a href="#"><i class="fa-solid fa-right-left"></i> Compare</a>
+          <a href="#"><i class="fa-regular fa-heart"></i> Like</a>
+        </div>
+      </div>
+    </div>
+    <div class="card-info">
+      <h5>Leviosa</h5>
+      <p class="sub">Stylish cafe chair</p>
+      <div class="prices">
+        <span class="price-now">Rp 2.500.000</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="product-card">
+    <div class="img-wrap">
+      <span class="badge-tag badge-discount">-50%</span>
+      <img src="./assets/our-product-2.png" alt="Lolito">
+      <div class="overlay">
+        <button class="btn-cart" data-name="Lolito" data-price="Rp 7.000.000" data-img="./assets/our-product-2.png" onclick="addToCart(this)">Add to cart</button>
+        <div class="overlay-actions">
+          <a href="#"><i class="fa-solid fa-share-nodes"></i> Share</a>
+          <a href="#"><i class="fa-solid fa-right-left"></i> Compare</a>
+          <a href="#"><i class="fa-regular fa-heart"></i> Like</a>
+        </div>
+      </div>
+    </div>
+    <div class="card-info">
+      <h5>Lolito</h5>
+      <p class="sub">Luxury big sofa</p>
+      <div class="prices">
+        <span class="price-now">Rp 7.000.000</span>
+        <span class="price-old">Rp 14.000.000</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="product-card">
+    <div class="img-wrap">
+      <span class="badge-tag badge-new">New</span>
+      <img src="./assets/our-product-1.png" alt="Respira">
+      <div class="overlay">
+        <button class="btn-cart" data-name="Respira" data-price="Rp 500.000" data-img="./assets/our-product-1.png" onclick="addToCart(this)">Add to cart</button>
+        <div class="overlay-actions">
+          <a href="#"><i class="fa-solid fa-share-nodes"></i> Share</a>
+          <a href="#"><i class="fa-solid fa-right-left"></i> Compare</a>
+          <a href="#"><i class="fa-regular fa-heart"></i> Like</a>
+        </div>
+      </div>
+    </div>
+    <div class="card-info">
+      <h5>Respira</h5>
+      <p class="sub">Outdoor bar table and stool</p>
+      <div class="prices">
+        <span class="price-now">Rp 500.000</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+
+
+
+
+<div class="products-grid">
+
+  <div class="product-card">
+    <div class="img-wrap">
+      <span class="badge-tag badge-discount">-30%</span>
+      <img src="./assets/our-product-4.jpg" alt="Syltherine">
+      <div class="overlay">
+        <button class="btn-cart" data-name="Syltherine" data-price="Rp 2.500.000" data-img="./assets/our-product-4.jpg" onclick="addToCart(this)">Add to cart</button>
+        <div class="overlay-actions">
+          <a href="#"><i class="fa-solid fa-share-nodes"></i> Share</a>
+          <a href="#"><i class="fa-solid fa-right-left"></i> Compare</a>
+          <a href="#"><i class="fa-regular fa-heart"></i> Like</a>
+        </div>
+      </div>
+    </div>
+    <div class="card-info">
+      <h5>Syltherine</h5>
+      <p class="sub">Stylish cafe chair</p>
+      <div class="prices">
+        <span class="price-now">Rp 2.500.000</span>
+        <span class="price-old">Rp 3.500.000</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="product-card">
+    <div class="img-wrap">
+      <img src="./assets/our-product-3.jpg" alt="Leviosa">
+      <div class="overlay">
+        <button class="btn-cart" data-name="Leviosa" data-price="Rp 2.500.000" data-img="./assets/our-product-3.jpg" onclick="addToCart(this)">Add to cart</button>
+        <div class="overlay-actions">
+          <a href="#"><i class="fa-solid fa-share-nodes"></i> Share</a>
+          <a href="#"><i class="fa-solid fa-right-left"></i> Compare</a>
+          <a href="#"><i class="fa-regular fa-heart"></i> Like</a>
+        </div>
+      </div>
+    </div>
+    <div class="card-info">
+      <h5>Leviosa</h5>
+      <p class="sub">Stylish cafe chair</p>
+      <div class="prices">
+        <span class="price-now">Rp 2.500.000</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="product-card">
+    <div class="img-wrap">
+      <span class="badge-tag badge-discount">-50%</span>
+      <img src="./assets/our-product-2.png" alt="Lolito">
+      <div class="overlay">
+        <button class="btn-cart" data-name="Lolito" data-price="Rp 7.000.000" data-img="./assets/our-product-2.png" onclick="addToCart(this)">Add to cart</button>
+        <div class="overlay-actions">
+          <a href="#"><i class="fa-solid fa-share-nodes"></i> Share</a>
+          <a href="#"><i class="fa-solid fa-right-left"></i> Compare</a>
+          <a href="#"><i class="fa-regular fa-heart"></i> Like</a>
+        </div>
+      </div>
+    </div>
+    <div class="card-info">
+      <h5>Lolito</h5>
+      <p class="sub">Luxury big sofa</p>
+      <div class="prices">
+        <span class="price-now">Rp 7.000.000</span>
+        <span class="price-old">Rp 14.000.000</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="product-card">
+    <div class="img-wrap">
+      <span class="badge-tag badge-new">New</span>
+      <img src="./assets/our-product-1.png" alt="Respira">
+      <div class="overlay">
+        <button class="btn-cart" data-name="Respira" data-price="Rp 500.000" data-img="./assets/our-product-1.png" onclick="addToCart(this)">Add to cart</button>
+        <div class="overlay-actions">
+          <a href="#"><i class="fa-solid fa-share-nodes"></i> Share</a>
+          <a href="#"><i class="fa-solid fa-right-left"></i> Compare</a>
+          <a href="#"><i class="fa-regular fa-heart"></i> Like</a>
+        </div>
+      </div>
+    </div>
+    <div class="card-info">
+      <h5>Respira</h5>
+      <p class="sub">Outdoor bar table and stool</p>
+      <div class="prices">
+        <span class="price-now">Rp 500.000</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+
+<div class="products-grid">
+
+  <div class="product-card">
+    <div class="img-wrap">
+      <span class="badge-tag badge-discount">-30%</span>
+      <img src="./assets/our-product-4.jpg" alt="Syltherine">
+      <div class="overlay">
+        <button class="btn-cart" data-name="Syltherine" data-price="Rp 2.500.000" data-img="./assets/our-product-4.jpg" onclick="addToCart(this)">Add to cart</button>
+        <div class="overlay-actions">
+          <a href="#"><i class="fa-solid fa-share-nodes"></i> Share</a>
+          <a href="#"><i class="fa-solid fa-right-left"></i> Compare</a>
+          <a href="#"><i class="fa-regular fa-heart"></i> Like</a>
+        </div>
+      </div>
+    </div>
+    <div class="card-info">
+      <h5>Syltherine</h5>
+      <p class="sub">Stylish cafe chair</p>
+      <div class="prices">
+        <span class="price-now">Rp 2.500.000</span>
+        <span class="price-old">Rp 3.500.000</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="product-card">
+    <div class="img-wrap">
+      <img src="./assets/our-product-3.jpg" alt="Leviosa">
+      <div class="overlay">
+        <button class="btn-cart" data-name="Leviosa" data-price="Rp 2.500.000" data-img="./assets/our-product-3.jpg" onclick="addToCart(this)">Add to cart</button>
+        <div class="overlay-actions">
+          <a href="#"><i class="fa-solid fa-share-nodes"></i> Share</a>
+          <a href="#"><i class="fa-solid fa-right-left"></i> Compare</a>
+          <a href="#"><i class="fa-regular fa-heart"></i> Like</a>
+        </div>
+      </div>
+    </div>
+    <div class="card-info">
+      <h5>Leviosa</h5>
+      <p class="sub">Stylish cafe chair</p>
+      <div class="prices">
+        <span class="price-now">Rp 2.500.000</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="product-card">
+    <div class="img-wrap">
+      <span class="badge-tag badge-discount">-50%</span>
+      <img src="./assets/our-product-2.png" alt="Lolito">
+      <div class="overlay">
+        <button class="btn-cart" data-name="Lolito" data-price="Rp 7.000.000" data-img="./assets/our-product-2.png" onclick="addToCart(this)">Add to cart</button>
+        <div class="overlay-actions">
+          <a href="#"><i class="fa-solid fa-share-nodes"></i> Share</a>
+          <a href="#"><i class="fa-solid fa-right-left"></i> Compare</a>
+          <a href="#"><i class="fa-regular fa-heart"></i> Like</a>
+        </div>
+      </div>
+    </div>
+    <div class="card-info">
+      <h5>Lolito</h5>
+      <p class="sub">Luxury big sofa</p>
+      <div class="prices">
+        <span class="price-now">Rp 7.000.000</span>
+        <span class="price-old">Rp 14.000.000</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="product-card">
+    <div class="img-wrap">
+      <span class="badge-tag badge-new">New</span>
+      <img src="./assets/our-product-1.png" alt="Respira">
+      <div class="overlay">
+        <button class="btn-cart" data-name="Respira" data-price="Rp 500.000" data-img="./assets/our-product-1.png" onclick="addToCart(this)">Add to cart</button>
+        <div class="overlay-actions">
+          <a href="#"><i class="fa-solid fa-share-nodes"></i> Share</a>
+          <a href="#"><i class="fa-solid fa-right-left"></i> Compare</a>
+          <a href="#"><i class="fa-regular fa-heart"></i> Like</a>
+        </div>
+      </div>
+    </div>
+    <div class="card-info">
+      <h5>Respira</h5>
+      <p class="sub">Outdoor bar table and stool</p>
+      <div class="prices">
+        <span class="price-now">Rp 500.000</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="text-center mb-5">
+  <button type="button" class="btn btn-outline-secondary btn-lg px-5 py-2 fw-bold">show more</button>
+</div>
+
+<section class="features-section py-4 mx-3 mb-5 mt-3">
+  <div class="container">
+    <div class="row text-center">
+      <div class="col-md-3 d-flex align-items-center justify-content-center gap-3">
+        <i class="bi bi-trophy fs-2"></i>
+        <div class="text-start">
+          <h6 class="mb-0 fw-bold">High Quality</h6>
+          <small class="text-muted">crafted from top materials</small>
+        </div>
+      </div>
+      <div class="col-md-3 d-flex align-items-center justify-content-center gap-3">
+        <i class="bi bi-patch-check fs-2"></i>
+        <div class="text-start">
+          <h6 class="mb-0 fw-bold">Warranty Protection</h6>
+          <small class="text-muted">Over 2 years</small>
+        </div>
+      </div>
+      <div class="col-md-3 d-flex align-items-center justify-content-center gap-3">
+        <i class="bi bi-truck fs-2"></i>
+        <div class="text-start">
+          <h6 class="mb-0 fw-bold">Free Shipping</h6>
+          <small class="text-muted">Order over 150 $</small>
+        </div>
+      </div>
+      <div class="col-md-3 d-flex align-items-center justify-content-center gap-3">
+        <i class="bi bi-headset fs-2"></i>
+        <div class="text-start">
+          <h6 class="mb-0 fw-bold">24 / 7 Support</h6>
+          <small class="text-muted">Dedicated support</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer id="about" class="pt-5 border-top">
+  <div class="container">
+    <div class="row pb-4">
+      <div class="col-md-4">
+        <h5 class="fw-bold">Funiro.</h5>
+        <p class="text-muted mt-4">have the better choice,<br>best experience</p>
+      </div>
+      <div class="col-md-2">
+        <p class="text-muted">Links</p>
+        <ul class="list-unstyled">
+          <li class="mb-3"><a href="2nd.html">Home</a></li>
+              <li class="mb-3"><a href="3rd.html">Shop</a></li>
+          <li class="mb-3">About</li>
+          <li class="mb-3">Contact</li>
+        </ul>
+      </div>
+      <div class="col-md-3">
+        <p class="text-muted">Help</p>
+        <ul class="list-unstyled">
+          <li class="mb-3">Payment Options</li>
+          <li class="mb-3">Returns</li>
+          <li class="mb-3">Privacy Policies</li>
+        </ul>
+      </div>
+      <div class="col-md-2">
+        <p class="text-muted">Newsletter</p>
+        <div class="d-flex border-bottom pb-2">
+          <input type="email" class="form-control border-0 p-0" placeholder="Enter your email">
+          <button class="btn btn-link fw-bold text-dark text-decoration-none p-0 ms-3">Search</button>
+        </div>
+      </div>
+      <p class="text-muted py-3 mb-0 text-center">2026 Funiro. All rights reserved</p>
+    </div>
+  </div>
+</footer>
+
+<!-- Toast notification -->
+<div class="toast-msg" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-MrcW6ZMFYlzcLA8Nl+NtUVF0sA7MsXsP1UyJoMp4YLEuNSfAP+JcXn/tWtIaxVXM" crossorigin="anonymous"></script>
+
+<script>
+  function addToCart(btn) {
+    const name  = btn.dataset.name;
+    const price = btn.dataset.price;
+    const img   = btn.dataset.img;
+
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+    const existing = cart.find(item => item.name === name);
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      cart.push({ name, price, img, qty: 1 });
+    }
+    localStorage.setItem('cart', JSON.stringify(cart));
+    showToast(name + ' added to cart!');
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2500);
+  }
+</script>
+
+</body>
+</html>
+
